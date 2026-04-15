@@ -37,9 +37,10 @@ The project requires JDK 21.
 Make sure you have it installed before attempting to build the project.
 If you use IntelliJ IDEA, you should also select JDK 21 in **"Project Structure" > "Project" > "SDK"**
 
-Up to 12 GB of free RAM is required to build the project.
-This amount can be reduced by decreasing the `Xmx` value in `gradle.properties`.
-Read the comments in `gradle.properties` for more details.
+> [!WARNING]
+> Up to **16 GB** of free RAM is required to build the project.
+> This amount can be reduced by decreasing the `Xmx` value and enabling light build mode in `gradle.properties`.
+> Read the "Performance" section in `gradle.properties` for more details.
 
 On macOS, install [Xcode and Xcode Command line tools](https://developer.apple.com/download/) to build Apple targets.
 Launch it and accept the license terms first.

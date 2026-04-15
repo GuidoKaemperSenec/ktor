@@ -34,6 +34,11 @@ abstract class KtorBuildExtension private constructor(
             .orElse(buildingOnTeamCity)
             .orElse(false)
 
+    val buildMode: Provider<KtorBuildMode> =
+        providers.gradleProperty("ktorbuild.buildMode")
+            .map(KtorBuildMode::parse)
+            .orElse(KtorBuildMode.Default)
+
     /**
      * The JDK version to be used for testing.
      *

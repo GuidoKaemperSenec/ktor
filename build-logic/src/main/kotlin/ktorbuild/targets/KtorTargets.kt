@@ -7,12 +7,11 @@
 package ktorbuild.targets
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
-import ktorbuild.internal.KotlinHierarchyTracker
-import ktorbuild.internal.KtorBuildProblems
-import ktorbuild.internal.TrackedKotlinHierarchyTemplate
-import ktorbuild.internal.android
+import ktorbuild.KtorBuildMode
+import ktorbuild.internal.*
 import ktorbuild.internal.gradle.projectGradleProperties
 import ktorbuild.internal.gradle.projectTargetDirectories
+import ktorbuild.nativeTargetsDisabled
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.problems.ProblemReporter
 import org.gradle.api.problems.Problems
@@ -200,7 +199,9 @@ abstract class KtorTargets @Inject internal constructor(
     }
 }
 
-internal fun KotlinMultiplatformExtension.addTargets(targets: KtorTargets, isCI: Boolean) {
+internal fun KotlinMultiplatformExtension.addTargets(targets: KtorTargets, buildMode: KtorBuildMode, isCI: Boolean) {
+    if (buildMode.nativeTargetsDisabled) disableNativeTargets(targets)
+
     if (targets.hasJvm) jvm()
     if (targets.hasAndroidJvm && project.hasAndroidPlugin()) {
         // device tests are not configured on the CI yet
@@ -244,7 +245,17 @@ internal fun KotlinMultiplatformExtension.addTargets(targets: KtorTargets, isCI:
     flattenSourceSetsStructure()
 }
 
-private const val IGNORE_EXTRA_SOURCE_SETS_PROPERTY = "ktor.ignoreExtraSourceSets"
+private fun KotlinMultiplatformExtension.disableNativeTargets(targets: KtorTargets) {
+    targets["posix"] = false
+
+    // Register a dummy target to avoid the case when all targets in the module disabled. It doesn't matter what
+    // type of native target to use, the main requirement - it shouldn't add any dependencies, so it shouldn't
+    // depend on the common source set.
+    // We have to add the dummy source set to all modules to ensure module dependencies are correctly resolved.
+    linuxX64("dummy")
+}
+
+private const val IGNORE_EXTRA_SOURCE_SETS_PROPERTY = "ktorbuild.ignoreExtraSourceSets"
 
 /**
  * Ensures that no additional source sets have been added after the initial automatic configuration phase.
@@ -254,7 +265,10 @@ private const val IGNORE_EXTRA_SOURCE_SETS_PROPERTY = "ktor.ignoreExtraSourceSet
  */
 private fun KotlinMultiplatformExtension.freezeSourceSets() {
     val problemReporter = project.serviceOf<Problems>().reporter
-    val ignoreExtraSourceSets = project.providers.gradleProperty(IGNORE_EXTRA_SOURCE_SETS_PROPERTY).orNull.toBoolean()
+    val ignoreExtraSourceSets = project.providers.gradleProperty(IGNORE_EXTRA_SOURCE_SETS_PROPERTY)
+        .map(String::toBoolean)
+        .orElse(project.ktorBuild.buildMode.map { it.nativeTargetsDisabled })
+        .get()
     val extraSourceSets = mutableSetOf<KotlinSourceSet>()
 
     sourceSets.whenObjectAdded { extraSourceSets.add(this) }

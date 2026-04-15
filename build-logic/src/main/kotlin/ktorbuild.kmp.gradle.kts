@@ -38,7 +38,7 @@ kotlin {
     }
 
     applyHierarchyTemplate(KtorTargets.hierarchyTemplate)
-    addTargets(ktorBuild.targets, ktorBuild.isCI.get())
+    addTargets(ktorBuild.targets, ktorBuild.buildMode.get(), ktorBuild.isCI.get())
 }
 
 val targets = ktorBuild.targets
