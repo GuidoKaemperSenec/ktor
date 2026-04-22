@@ -34,19 +34,8 @@ private val darwinPublications = KtorTargets.resolveTargets("darwin")
 private val androidNativePublications = KtorTargets.resolveTargets("androidNative")
 
 internal fun AbstractPublishToMaven.isAvailableForPublication(publicationName: String, os: OperatingSystem): Boolean {
-    return when (publicationName) {
-        in linuxPublications -> os.isLinux
-        in windowsPublications -> os.isWindows
-        in darwinPublications -> os.isMacOsX
-        in jvmAndCommonPublications,
-        in webPublications,
-        in androidNativePublications -> true
-
-        else -> {
-            logger.warn("Unknown publication: $publicationName (project ${project.path})")
-            false
-        }
-    }
+    // Allow all publications from any OS (for local ARM32 fork builds on macOS)
+    return true
 }
 
 internal fun Project.registerCommonPublishTask() {

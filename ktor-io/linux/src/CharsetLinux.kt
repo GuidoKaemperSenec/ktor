@@ -72,14 +72,14 @@ internal actual fun CharsetEncoder.encodeImpl(input: CharSequence, fromIndex: In
                 val outbuf = alloc<CPointerVar<ByteVar>>()
                 val inbytesleft = alloc<size_tVar>()
                 inbuf.value = from.addressOf(0).reinterpret()
-                inbytesleft.value = (length * 2).toULong()
+                inbytesleft.value = (length * 2).convert<size_t>()
                 val outbytesleft = alloc<size_tVar>()
 
                 while (inbytesleft.value.toLong() > 0) {
                     UnsafeBufferOperations.writeToTail(dst.buffer, 1) { to, toStart, toEnd ->
                         to.usePinned {
                             outbuf.value = it.addressOf(toStart).reinterpret()
-                            outbytesleft.value = (toEnd - toStart).toULong()
+                            outbytesleft.value = (toEnd - toStart).convert<size_t>()
 
                             /**
                              * inbuf is shifted by the number of bytes consumed
@@ -87,9 +87,8 @@ internal actual fun CharsetEncoder.encodeImpl(input: CharSequence, fromIndex: In
                              * outbuf is shifted by the number of bytes written
                              * outbytesleft is decremented by the number of bytes written
                              */
-                            val convertResult =
-                                iconv(cd, inbuf.ptr, inbytesleft.ptr, outbuf.ptr, outbytesleft.ptr).toULong()
-                            if (convertResult == MAX_SIZE.toULong()) {
+                            val convertResult = iconv(cd, inbuf.ptr, inbytesleft.ptr, outbuf.ptr, outbytesleft.ptr)
+                            if (convertResult == MAX_SIZE) {
                                 checkIconvResult(posix_errno())
                             }
 
@@ -129,13 +128,13 @@ public actual fun CharsetDecoder.decode(input: Source, dst: Appendable, max: Int
                         headSegmentSize = endIndex - startIndex
                         data.usePinned {
                             inbuf.value = it.addressOf(startIndex).reinterpret()
-                            inbytesleft.value = (endIndex - startIndex).toULong()
+                            inbytesleft.value = (endIndex - startIndex).convert<size_t>()
 
                             outbuf.value = output.addressOf(0).reinterpret()
-                            outbytesleft.value = (chars.size * 2).toULong()
+                            outbytesleft.value = (chars.size * 2).convert<size_t>()
 
                             val result = iconv(cd, inbuf.ptr, inbytesleft.ptr, outbuf.ptr, outbytesleft.ptr)
-                            if (result == MAX_SIZE.toULong()) {
+                            if (result == MAX_SIZE) {
                                 checkIconvResult(posix_errno())
                             }
 

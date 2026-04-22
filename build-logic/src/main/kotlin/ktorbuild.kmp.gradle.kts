@@ -35,6 +35,7 @@ kotlin {
         languageVersion = KotlinVersion.KOTLIN_2_3
         progressiveMode = languageVersion.map { it >= KotlinVersion.DEFAULT }
         freeCompilerArgs.addAll("-Xexpect-actual-classes")
+        optIn.addAll("kotlinx.cinterop.UnsafeNumber")
     }
 
     applyHierarchyTemplate(KtorTargets.hierarchyTemplate)
@@ -82,3 +83,23 @@ if (targets.hasNative) {
 }
 
 if (ktorBuild.isCI.get()) configureTestTasksOnCi()
+
+// ARM32 sysroot for SENEC V4 cross-compilation
+@Suppress("DEPRECATION")
+if (targets.isEnabled("linuxArm32Hfp")) {
+    val sysroot = rootProject.layout.projectDirectory
+        .dir("../arm32-sysroot/arm-unknown-linux-gnueabihf/sysroot").asFile.absolutePath
+    kotlin {
+        targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget> {
+            if (konanTarget.name == "linux_arm32_hfp") {
+                compilations.all {
+                    compileTaskProvider.configure {
+                        compilerOptions {
+                            freeCompilerArgs.add("-Xoverride-konan-properties=targetSysRoot.linux_arm32_hfp=$sysroot")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

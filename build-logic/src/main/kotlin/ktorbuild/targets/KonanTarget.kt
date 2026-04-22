@@ -12,6 +12,8 @@ val KonanTarget.sourceSet: String
         KonanTarget.MACOS_X64 -> "macosX64"
         KonanTarget.LINUX_X64 -> "linuxX64"
         KonanTarget.LINUX_ARM64 -> "linuxArm64"
+        @Suppress("DEPRECATION")
+        KonanTarget.LINUX_ARM32_HFP -> "linuxArm32Hfp"
         KonanTarget.MINGW_X64 -> "mingwX64"
         else -> error("Unsupported target: $this")
     }

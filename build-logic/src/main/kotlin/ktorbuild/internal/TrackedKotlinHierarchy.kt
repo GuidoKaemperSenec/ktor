@@ -99,9 +99,11 @@ private class KotlinHierarchyTrackerImpl(
         withMingwX64()
     }
 
+    @Suppress("DEPRECATION")
     override fun withLinux() {
         withLinuxArm64()
         withLinuxX64()
+        addTarget("linuxArm32Hfp")
     }
 
     override fun withAndroidNative() {
